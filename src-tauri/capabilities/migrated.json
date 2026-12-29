@@ -4,7 +4,7 @@
   "local": true,
   "remote": {
     "urls": [
-      "http://localhost:44548"
+      "http://localhost:44549"
     ]
   },
   "windows": [
@@ -12,6 +12,7 @@
   ],
   "permissions": [
     "core:default",
+    "allow-on-external-power",
     "fs:allow-read-file",
     "fs:allow-write-file",
     "fs:allow-read-dir",

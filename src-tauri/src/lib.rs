@@ -13,6 +13,28 @@ use tauri_plugin_updater::UpdaterExt;
 #[cfg(feature = "updater")]
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
+/// Whether the computer is plugged in, or `None` if that is unknown.
+#[tauri::command]
+async fn on_external_power() -> Option<bool> {
+    #[cfg(target_os = "macos")]
+    {
+        let output = std::process::Command::new("/usr/bin/pmset")
+            .args(["-g", "batt"])
+            .output()
+            .ok()?;
+        let text = String::from_utf8_lossy(&output.stdout);
+        if text.contains("'AC Power'") {
+            Some(true)
+        } else if text.contains("'Battery Power'") {
+            Some(false)
+        } else {
+            None
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    None
+}
+
 pub fn run() {
     
     for key in ["NO_PROXY", "no_proxy"] {
@@ -27,7 +49,7 @@ pub fn run() {
         }
     }
 
-    let port: u16 = 44548;
+    let port: u16 = 44549;
     let context = tauri::generate_context!();
     #[cfg(feature = "updater")]
     let mut builder = tauri::Builder::default();
@@ -49,6 +71,7 @@ pub fn run() {
         .plugin(tauri_plugin_localhost::Builder::new(port).build())
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![on_external_power])
         .setup(move |app| {
             #[cfg(feature = "updater")]
             {
@@ -97,7 +120,7 @@ pub fn run() {
 
             let app_handle = app.handle().clone();
             let window_builder = WebviewWindowBuilder::new(app, "main".to_string(), window_url)
-                .title("Cinny")
+                .title("Cinny Search")
                 .disable_drag_drop_handler()
                 .on_new_window(move |url, _features| {
                     let _ = app_handle.opener().open_url(url.as_str(), None::<&str>);
