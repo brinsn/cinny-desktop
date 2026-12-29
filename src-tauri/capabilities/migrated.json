@@ -13,6 +13,10 @@
   "permissions": [
     "core:default",
     "allow-on-external-power",
+    "allow-hold-dragged-files",
+    "allow-release-dragged-files",
+    "allow-take-dragged-file",
+    "allow-download-media",
     "fs:allow-read-file",
     "fs:allow-write-file",
     "fs:allow-read-dir",

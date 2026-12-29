@@ -13,6 +13,8 @@ use tauri_plugin_updater::UpdaterExt;
 #[cfg(feature = "updater")]
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
+mod dropped_media;
+
 /// Whether the computer is plugged in, or `None` if that is unknown.
 #[tauri::command]
 async fn on_external_power() -> Option<bool> {
@@ -71,7 +73,14 @@ pub fn run() {
         .plugin(tauri_plugin_localhost::Builder::new(port).build())
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![on_external_power])
+        .manage(dropped_media::HeldFiles::default())
+        .invoke_handler(tauri::generate_handler![
+            on_external_power,
+            dropped_media::hold_dragged_files,
+            dropped_media::release_dragged_files,
+            dropped_media::take_dragged_file,
+            dropped_media::download_media
+        ])
         .setup(move |app| {
             #[cfg(feature = "updater")]
             {

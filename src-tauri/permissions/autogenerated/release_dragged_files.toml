@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-release-dragged-files"
+description = "Enables the release_dragged_files command without any pre-configured scope."
+commands.allow = ["release_dragged_files"]
+
+[[permission]]
+identifier = "deny-release-dragged-files"
+description = "Denies the release_dragged_files command without any pre-configured scope."
+commands.deny = ["release_dragged_files"]
